@@ -30,12 +30,38 @@
     },
     {
       "parameters": {
-        "channel": "sales-alerts",
-        "text": "=🚨 *URGENT HOT LEAD - ADISHILA* 🚨\n_ASAP Intelligent Pipeline v2.0 (SPACE-GRADE ENCRYPTED)_\n🛡️ Security Status: {{$json.security_status}}\n\n*Customer:* {{$json.customer_name}} ({{$json.company}})\n*Phone:* {{$json.phone}}\n*Est. Value:* ₹{{$json.total_value}}\n*AI Scoring:* {{$json.intent}} 🔥\n\n*🤖 AI Generated Outreach Draft:*\n```\n{{$json.ai_generated_response}}\n```"
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": ""
+        },
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ $json.customer_name }}",
+            "Company": "={{ $json.company }}",
+            "Phone": "={{ $json.phone }}",
+            "Est Value": "={{ $json.total_value }}",
+            "SKU": "={{ $json.sku }}",
+            "Intent": "={{ $json.intent }}",
+            "Persona": "={{ $json.persona }}",
+            "AI Draft": "={{ $json.ai_generated_response }}",
+            "Security Status": "={{ $json.security_status }}"
+          }
+        }
       },
-      "name": "Slack Alert (To Akash)",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 1,
+      "name": "Create spreadsheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
       "position": [
         700,
         300
@@ -58,7 +84,7 @@
       "main": [
         [
           {
-            "node": "Slack Alert (To Akash)",
+            "node": "Create spreadsheet",
             "type": "main",
             "index": 0
           }
