@@ -1,73 +1,75 @@
-# 🚀 AdiShila Smart Automation Pipeline (ASAP)
-**Advanced Sales Automation & AI Routing Engine for Go-Brics**
+# 🚀 ASAP: AdiShila Smart Automation Pipeline
+**Enterprise-Grade B2B Sales Automation & AI Enablement Engine for Go-Brics**
 
-## 📌 Executive Overview
-The **AdiShila Smart Automation Pipeline (ASAP)** is an elite, multi-step asynchronous backend automation engine built to ingest B2B leads from external sources (IndiaMART, Landing Pages, Shopify) and route them to internal sales teams. 
-
-Designed for high-scale environments, it isolates webhook ingestion from heavy database/AI processing via Celery queues, mathematically verifies incoming data, computes AI-driven purchase intent, and securely routes hot leads to **n8n Cloud** using DoDI-level cryptographic locking.
+ASAP (AdiShila Smart Automation Pipeline) is a highly scalable, fault-tolerant, and artificially intelligent lead ingestion and processing engine. Designed specifically for the Task T12 Go-Brics Shopping Market automation requirement, it bridges custom Python microservices with low-code n8n cloud orchestration.
 
 ---
 
-## 🌟 Elite Architecture & Features
+## 🌟 Core Features
 
-### 1. ⚡ Zero-Latency Ingestion (FastAPI)
-The entry point is a highly optimized FastAPI endpoint that immediately returns a `202 Accepted` to upstream applications (like Shopify or IndiaMART). This prevents upstream webhook timeouts during massive traffic spikes. 
+### 1. ⚡ Asynchronous Ingestion & Processing
+* **FastAPI Gateway:** Accepts incoming webhook payloads instantly (returning `202 Accepted`) to prevent bottlenecks during high-volume traffic.
+* **Celery & Redis:** Offloads payload processing, schema validation, and database operations to background workers.
+* **Exponential Backoff:** If the downstream n8n webhook fails or times out, Celery automatically queues and retries the task with escalating time delays.
 
-### 2. 🚷 Zero Data Loss (Dead Letter Queue - DLQ)
-Instead of the API crashing upon receiving malformed JSON (e.g., missing emails, bad SKU names), **Pydantic V2** intercepts the payload and writes the broken JSON directly to a **Dead Letter Queue (DLQ)** database table. Operations teams can review and manually salvage these leads.
+### 2. 🧠 AI-Powered Intelligence & Generative Drafting
+* **Intent Extraction:** Scans raw unstructured inquiry notes and scores the buyer's intent (`HOT`, `WARM`, `COLD`).
+* **Persona Identification:** Dynamically maps buyers into categories like *Vastu Consultant*, *Wholesale Buyer*, or *Corporate Gifting*.
+* **Generative AI Outreach:** Automatically drafts a hyper-personalized, context-aware email or WhatsApp reply tailored to the customer's specific needs and SKU selection.
 
-### 3. 🧠 AI Intent Scorer & Generative Sales Writer
-Every lead is parsed by an advanced semantic AI module that:
-*   **Scores Intent:** Classifies the lead as `HOT`, `WARM`, or `COLD` based on keyword linguistics.
-*   **Identifies Personas:** Classifies the buyer (e.g., *Vastu Consultant, Corporate Gifting*).
-*   **Generates Outreach:** Dynamically authors a hyper-personalized email/WhatsApp draft specifically tailored to the customer's exact inquiry and predicted persona.
+### 3. 🛡️ Aerospace-Grade Cryptography
+* **Zero Tampering Guarantee:** Before ANY data leaves the Python backend for n8n or third-party CRM tools, the payload is signed using **HMAC-SHA256** with an ultra-secure shared hardware-level key.
+* **Man-In-The-Middle Prevention:** Webhooks are mathematically verifiable. If a single byte is intercepted or altered along the flight path, the signature invalidates and n8n drops the payload automatically.
 
-### 4. 🛡️ Aerospace-Grade Payload Security (HMAC-SHA256)
-All webhooks triggered from this backend to the `n8n` cloud fan-out are protected by **Aerospace-Grade HMAC-SHA256 Cryptographic Signatures**. This prevents Man-in-the-Middle (MITM) tampering, ensuring that the lead data cannot be intercepted or altered on the open web.
-
-### 5. 🔁 Fault-Tolerant Fan-Out (Celery + n8n)
-If the n8n automation server crashes or is unavailable, the **Celery Background Worker** executes an Exponential Backoff strategy—automatically retrying the transmission in increasing intervals until it succeeds, guaranteeing zero dropped notifications.
+### 4. 🗄️ Dead Letter Queue (DLQ) & Zero Data Loss
+* **Pydantic V2 Strict Validation:** Ensures incoming data matches strict schemas (e.g., E.164 phone number formatting, Valid SKUs).
+* **DLQ Routing:** Invalid payloads DO NOT crash the API. Instead, they are gracefully routed to a secure SQLite `DeadLetterQueue` table for human operational review. 
 
 ---
 
 ## 📂 Repository Structure
 ```text
 📦 task_t12_automation
- ┣ 📂 docs_and_blueprints      # Architectural diagrams & n8n export JSONs
- ┣ 📂 exports_and_proofs       # 72-hour execution logs & PDF summaries
- ┣ 📜 main.py                  # FastAPI Ingestion Gateway
- ┣ 📜 tasks.py                 # Celery Worker Logic & Webhook Push
- ┣ 📜 models.py                # SQLAlchemy ORM Models & Pydantic Validation
- ┣ 📜 llm_scorer.py            # AI Engine (Intent + Generative Responses)
- ┣ 📜 security_layer.py        # HMAC-SHA256 Cryptography Module
- ┣ 📜 test_runner.py           # 72-Hour Load Simulation Script
- ┣ 📜 adishila_crm.db          # Local SQLite Database (CRM + DLQ)
- ┗ 📜 README.md                # Supreme Documentation (You are here)
+ ┣ 📂 docs_and_blueprints/       # Architectural diagrams, logic flow, and n8n webhook imports
+ ┃ ┣ 📜 WORKFLOW_DIAGRAM.md      # Mermaid representation of the Celery/DLQ/AI flow
+ ┃ ┗ 📜 n8n_workflow_export.json # The importable n8n nodes featuring the HMAC Crypto Verifier
+ ┣ 📂 exports_and_proofs/        # Generated visual reporting and execution proofs
+ ┃ ┣ 📜 TASK_T12_Proof.pdf       # 72-Hour execution terminal logs and architecture proof
+ ┃ ┗ 📜 ASAP_Detailed_Summary.pdf# Multi-color Go-Brics aesthetic executive summary
+ ┣ 📜 main.py                    # FastAPI Webhook Ingestion Entry Point
+ ┣ 📜 tasks.py                   # Celery asynchronous task logic and retry handlers
+ ┣ 📜 models.py                  # SQLAlchemy Database schema (LeadCRM, DLQ)
+ ┣ 📜 security_layer.py          # HMAC-SHA256 and Cryptography implementation
+ ┣ 📜 llm_scorer.py              # AI Intent Scoring and Generative Outreach Engine
+ ┣ 📜 test_runner.py             # 72-Hour Simulation testing script
+ ┗ 📜 requirements.txt           # Python dependencies
 ```
 
 ---
 
-## 🚀 How to Run Locally
+## 🚀 Setup & Execution
 
-**1. Install Dependencies:**
+**1. Install Dependencies**
 ```bash
-pip install fastapi "uvicorn[standard]" celery redis pydantic sqlalchemy requests cryptography fpdf
+pip install -r requirements.txt
+pip install cryptography fpdf  # Explicitly required for Aerospace Security & PDF logic
 ```
 
-**2. Start Redis (Message Broker):**
-*(Requires Redis installed via Docker or WSL)*
+**2. Initialize Database**
+Run the models script to auto-generate the SQLite tables:
 ```bash
-redis-server
+python models.py
 ```
 
-**3. Boot the Celery Queue Processor:**
+**3. Run the Simulation Proofs**
+To run the exact 72-hour test simulation and auto-generate the aesthetic PDFs:
 ```bash
-celery -A tasks.celery_app worker --loglevel=info
+# Ensure UTF-8 is exported for Emojis
+python test_runner.py
+python generate_pdf.py
+python generate_detailed_summary.py
 ```
 
-**4. Boot the FastAPI Server:**
-```bash
-uvicorn main:app --reload --port 8000
-```
+---
 
-*Built with absolute precision for the Go-Brics Business Lab (Task T12).*
+*Built for Go-Brics Business Lab | Task T12 Submission*
