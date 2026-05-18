@@ -4,14 +4,16 @@ from sqlalchemy.orm import Session
 import json
 from models import init_db, SessionLocal, DeadLetterQueue, LeadCRM
 
-from tasks import process_lead_task 
+from tasks import process_lead_task
 
 app = FastAPI(title="AdiShila Smart Automation Pipeline (ASAP)")
+
 
 @app.on_event("startup")
 def on_startup():
     # Initialize SQLite schema
     init_db()
+
 
 @app.get("/api/v1/health")
 def health_check():
@@ -26,20 +28,21 @@ def health_check():
             "status": "healthy",
             "metrics": {
                 "total_processed_leads": crm_count,
-                "dead_letter_queue_size": dlq_count
-            }
+                "dead_letter_queue_size": dlq_count,
+            },
         }
     except Exception as e:
         return {"status": "unhealthy", "error": str(e)}
     finally:
         db.close()
 
+
 @app.post("/api/v1/webhook/lead", status_code=status.HTTP_202_ACCEPTED)
 async def receive_lead_webhook(request: Request):
     """
     Step 1 & 2: Ingestion and Asynchronous Dispatch.
     Immediately returns 202 Accepted to the caller (e.g., IndiaMART or Landing Page).
-    Validation is intentionally skipped here and offloaded to Celery so invalid 
+    Validation is intentionally skipped here and offloaded to Celery so invalid
     data can be properly routed to the Dead Letter Queue rather than rejected.
     """
     try:
@@ -49,10 +52,10 @@ async def receive_lead_webhook(request: Request):
 
     # Dispatch to Celery worker (Phase 3 Integration)
     process_lead_task.delay(payload_dict)
-    
+
     print(f"DEBUG: Webhook fired. Fanning out to Celery. Payload: {payload_dict}")
-    
+
     return JSONResponse(
-        status_code=status.HTTP_202_ACCEPTED, 
-        content={"message": "Lead payload accepted for ASAP back-end processing."}
+        status_code=status.HTTP_202_ACCEPTED,
+        content={"message": "Lead payload accepted for ASAP back-end processing."},
     )
